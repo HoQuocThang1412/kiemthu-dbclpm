@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ôn vấn đáp Kiểm thử & ĐBCLPM</title>
+  <meta name="description" content="Ứng dụng ôn vấn đáp Kiểm thử & ĐBCLPM: học từng câu, quiz, CLO2, lưu tiến độ offline." />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kiểm thử" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, .10);
+      --accent: #00a887;
+      --accent-2: #7c3aed;
+      --danger: #ef4444;
+      --shadow: 0 22px 70px rgba(15, 23, 42, .10);
+      --radius: 24px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-2: #0f1623;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --line: rgba(230, 237, 243, .12);
+        --shadow: 0 22px 80px rgba(0, 0, 0, .36);
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #0f1623;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --line: rgba(230, 237, 243, .12);
+      --shadow: 0 22px 80px rgba(0, 0, 0, .36);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 20%, transparent), transparent 34%),
+        radial-gradient(circle at top right, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent 32%),
+        var(--bg);
+    }
+    button { font: inherit; }
+    .app { width: min(980px, 100%); margin: 0 auto; padding: 20px 14px 80px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; color: white; font-weight: 900;
+      box-shadow: 0 14px 30px color-mix(in srgb, var(--accent) 28%, transparent);
+      flex: 0 0 auto;
+    }
+    h1 { margin: 0; font-size: clamp(18px, 4vw, 28px); letter-spacing: -.04em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .theme {
+      display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line);
+      border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, transparent);
+      backdrop-filter: blur(12px);
+      flex: 0 0 auto;
+    }
+
+    [hidden] { display: none !important; }
+    #installBtn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .theme button, .seg button, .filter button {
+      border: 0; border-radius: 999px; padding: 9px 12px; cursor: pointer;
+      background: transparent; color: var(--muted); transition: .18s ease;
+    }
+    .theme button.active, .seg button.active, .filter button.active {
+      background: var(--text); color: var(--bg);
+    }
+    .panel {
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(16px, 4vw, 26px);
+      backdrop-filter: blur(18px);
+    }
+    .seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px;
+      padding: 6px; margin-bottom: 14px;
+    }
+    .filter { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+    .filter button { white-space: nowrap; border: 1px solid var(--line); background: var(--surface); }
+    .progress-wrap { margin: 8px 0 18px; }
+    .progress-info { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .bar { height: 8px; border-radius: 999px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
+    .bar > span { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .35s ease; }
+    .card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 96%, transparent), color-mix(in srgb, var(--surface-2) 62%, transparent));
+      border-radius: 24px; padding: clamp(18px, 4vw, 28px);
+      min-height: 320px;
+      display: flex; flex-direction: column; gap: 18px;
+      animation: rise .22s ease;
+    }
+    @keyframes rise { from { opacity: .25; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .tag { display: inline-flex; align-items: center; gap: 8px; width: max-content; padding: 7px 11px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); font-weight: 750; font-size: 13px; }
+    .q-title { margin: 0; font-size: clamp(20px, 4.6vw, 30px); line-height: 1.23; letter-spacing: -.035em; }
+    .q-text { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+    .answer { display: none; border-top: 1px solid var(--line); padding-top: 16px; }
+    .answer.show { display: block; animation: rise .18s ease; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 9px 0; line-height: 1.55; }
+    .key {
+      margin-top: 14px; padding: 14px 15px; border-radius: 18px;
+      background: color-mix(in srgb, var(--accent) 13%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      color: var(--text); line-height: 1.55;
+    }
+    .actions { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 10px; margin-top: 14px; }
+    .btn {
+      border: 1px solid var(--line); border-radius: 16px; min-height: 46px; padding: 0 14px;
+      background: var(--surface); color: var(--text); cursor: pointer; transition: .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+    .btn.primary { border: 0; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; font-weight: 800; }
+    .btn.ghost { color: var(--muted); }
+    .btn.danger { color: var(--danger); }
+    .hide { display: none !important; }
+    .quiz-option { width: 100%; text-align: left; margin: 8px 0; min-height: 52px; }
+    .quiz-option.correct { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+    .quiz-option.wrong { border-color: color-mix(in srgb, var(--danger) 55%, transparent); background: color-mix(in srgb, var(--danger) 11%, var(--surface)); }
+    .hint { color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .empty { padding: 28px; text-align: center; color: var(--muted); }
+    .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      display: inline-block; padding: 6px 10px; border-radius: 10px; background: var(--surface-2);
+      border: 1px solid var(--line);
+    }
+    @media (max-width: 640px) {
+      .topbar { align-items: flex-start; }
+      .theme button { padding: 8px 10px; font-size: 12px; }
+      .subtitle { display: none; }
+      .seg { position: sticky; top: 8px; z-index: 10; }
+      .actions { grid-template-columns: 1fr; }
+      .card { min-height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">KT</div>
+        <div>
+          <h1>Học nhanh Kiểm thử</h1>
+          <p class="subtitle">Tối giản: mỗi lần chỉ học một câu, không show dài.</p>
+        </div>
+      </div>
+      <div class="theme" aria-label="Đổi giao diện">
+        <button data-theme-btn="system" class="active">Auto</button>
+        <button data-theme-btn="light">Sáng</button>
+        <button data-theme-btn="dark">Tối</button>
+        <button id="installBtn" hidden>Cài</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <nav class="seg" aria-label="Chế độ học">
+        <button class="active" data-view="learn">Học</button>
+        <button data-view="quiz">Quiz</button>
+        <button data-view="clo2">CLO2</button>
+      </nav>
+
+      <section id="learnView">
+        <div class="filter" aria-label="Lọc câu hỏi">
+          <button class="active" data-filter="all">Tất cả</button>
+          <button data-filter="CLO1">CLO1</button>
+          <button data-filter="CLO4">CLO4</button>
+          <button data-filter="weak">Câu yếu</button>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-info"><span id="learnCount">Câu 1/30</span><span id="learnHint">Bấm xem đáp án rồi học xong → tiếp</span></div>
+          <div class="bar"><span id="learnBar"></span></div>
+        </div>
+        <article class="card" id="learnCard"></article>
+        <div class="actions">
+          <button class="btn ghost" id="prevBtn">← Câu trước</button>
+          <button class="btn primary" id="showBtn">Xem đáp án</button>
+          <button class="btn" id="nextBtn">Học xong →</button>
+        </div>
+        <div class="actions" style="grid-template-columns: 1fr 1fr; margin-top:10px;">
+          <button class="btn danger" id="weakBtn">Chưa nhớ</button>
+          <button class="btn" id="clearWeakBtn">Bỏ đánh dấu yếu</button>
+        </div>
+      </section>
+
+      <section id="quizView" class="hide">
+        <div class="progress-wrap">
+          <div class="progress-info"><span id="quizCount">Quiz 1/10</span><span>Chọn đáp án, app chỉ giải thích ngắn.</span></div>
+          <div class="bar"><span id="quizBar"></span></div>
+        </div>
+        <article class="card" id="quizCard"></article>
+        <div class="actions">
+          <button class="btn ghost" id="quizPrevBtn">← Câu trước</button>
+          <button class="btn primary" id="quizNextBtn">Câu tiếp →</button>
+          <button class="btn" id="quizResetBtn">Làm lại</button>
+        </div>
+      </section>
+
+      <section id="clo2View" class="hide">
+        <div class="progress-wrap">
+          <div class="progress-info"><span id="stepCount">CLO2 bước 1/4</span><span>Nhớ khung làm bài, không học lan man.</span></div>
+          <div class="bar"><span id="stepBar"></span></div>
+        </div>
+        <article class="card" id="stepCard"></article>
+        <div class="actions">
+          <button class="btn ghost" id="stepPrevBtn">← Bước trước</button>
+          <button class="btn primary" id="stepNextBtn">Bước tiếp →</button>
+          <button class="btn" id="stepFirstBtn">Về đầu</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const DATA = [{"id": "CLO1-01", "clo": "CLO1", "title": "Câu CLO1-01", "question": "Liệt kê 4 cấp độ của kiểm thử chức năng (Functional Testing) và giải thích ngắn gọn mục đích của từng cấp độ.", "answer": ["Unit Testing: kiểm tra hàm/method nhỏ nhất, phát hiện lỗi logic sớm.", "Integration Testing: kiểm tra tương tác giữa các module đã tích hợp.", "System Testing: kiểm tra toàn bộ hệ thống theo yêu cầu tổng thể.", "Acceptance Testing: người dùng/khách hàng xác nhận hệ thống đáp ứng nghiệp vụ."], "key": "Đi từ nhỏ đến lớn: kiểm tra từng phần, tích hợp, toàn hệ thống, rồi nghiệm thu với người dùng."}, {"id": "CLO1-02", "clo": "CLO1", "title": "Câu CLO1-02", "question": "Phân tích sự khác biệt giữa kiểm thử hiệu năng và kiểm thử bảo mật về mục tiêu và ý nghĩa thực tiễn.", "answer": ["Performance Testing: đo tốc độ phản hồi, chịu tải, độ ổn định khi tải tăng.", "Security Testing: tìm lỗ hổng, kiểm tra xác thực, phân quyền, bảo vệ dữ liệu.", "Hiệu năng giúp hệ thống chạy ổn; bảo mật giúp hệ thống an toàn và tránh rủi ro uy tín/pháp lý."], "key": "Hiệu năng hỏi: chạy có tốt không? Bảo mật hỏi: có an toàn không?"}, {"id": "CLO1-03", "clo": "CLO1", "title": "Câu CLO1-03", "question": "Trình bày và phân tích lợi ích của kiểm thử tĩnh so với kiểm thử động trong việc phát hiện lỗi sớm.", "answer": ["Static Testing: không chạy code, review requirement, design, source code.", "Dynamic Testing: chạy chương trình với input cụ thể rồi so sánh output.", "Static phát hiện lỗi sớm, chi phí sửa rẻ hơn, không cần môi trường thực thi."], "key": "Kiểm thử tĩnh không thay thế động, nhưng giúp giảm lỗi từ gốc trước khi chạy phần mềm thật."}, {"id": "CLO1-04", "clo": "CLO1", "title": "Câu CLO1-04", "question": "So sánh và phân tích sự khác biệt giữa Walkthrough và Inspection về quy trình và hiệu quả kiểm thử.", "answer": ["Walkthrough: tác giả chủ trì, trao đổi linh hoạt, ít chính thức.", "Inspection: quy trình formal, có moderator độc lập, dùng checklist và ghi nhận lỗi.", "Inspection khách quan và kiểm soát lỗi tốt hơn nhưng tốn công hơn."], "key": "Walkthrough linh hoạt; Inspection chặt chẽ và hiệu quả hơn trong kiểm soát lỗi."}, {"id": "CLO1-05", "clo": "CLO1", "title": "Câu CLO1-05", "question": "Phân tích vai trò của kiểm thử trong toàn bộ SDLC thay vì chỉ ở giai đoạn cuối.", "answer": ["Tester tham gia từ đầu: review requirement, lập test plan, viết test case sớm.", "V-model cho thấy mỗi giai đoạn phát triển có hoạt động kiểm thử tương ứng.", "Giúp phát hiện lỗi sớm, giảm chi phí sửa và tránh dồn rủi ro cuối dự án."], "key": "Kiểm thử là hoạt động xuyên suốt để phòng lỗi và kiểm soát chất lượng, không chỉ bắt lỗi cuối cùng."}, {"id": "CLO1-06", "clo": "CLO1", "title": "Câu CLO1-06", "question": "Phân tích lý do cần thực hiện lập kế hoạch kiểm thử sớm và cập nhật liên tục trong SDLC.", "answer": ["Lập sớm để xác định phạm vi, nguồn lực, lịch trình, môi trường test.", "Cập nhật vì yêu cầu/thiết kế có thể thay đổi, nhất là trong Agile.", "Nếu không cập nhật, test case dễ lỗi thời và bỏ sót rủi ro mới."], "key": "Test Plan càng rõ và càng cập nhật thì kiểm thử càng ít bị động."}, {"id": "CLO1-07", "clo": "CLO1", "title": "Câu CLO1-07", "question": "Trình bày quy trình báo cáo lỗi (Defect Reporting) từ khi phát hiện đến khi lỗi được xác nhận đã sửa.", "answer": ["Phát hiện lỗi: chạy test case, so sánh actual với expected, thu thập bằng chứng.", "Ghi nhận lỗi: mô tả, steps to reproduce, severity/priority, môi trường test.", "Dev sửa → Tester retest → Closed nếu đạt, Reopen nếu chưa; sau đó regression test."], "key": "Báo cáo lỗi tốt phải giúp developer hiểu nhanh, tái hiện được và sửa đúng vấn đề."}, {"id": "CLO1-08", "clo": "CLO1", "title": "Câu CLO1-08", "question": "Phân tích vai trò và ý nghĩa của kiểm thử hồi quy trong quá trình phát triển phần mềm.", "answer": ["Đảm bảo sửa lỗi/thêm chức năng không làm hỏng phần đã chạy ổn định.", "Quan trọng trong Agile/CI-CD vì code thay đổi liên tục.", "Thường được tự động hóa để chạy lại nhanh và thường xuyên."], "key": "Kiểm thử hồi quy giúp bảo vệ chất lượng phần mềm sau mỗi lần thay đổi."}, {"id": "CLO1-09", "clo": "CLO1", "title": "Câu CLO1-09", "question": "Phân tích sự khác biệt giữa hai phương pháp kiểm thử tích hợp: Big Bang và Incremental.", "answer": ["Big Bang: tích hợp toàn bộ module cùng lúc, nhanh nhưng khó tìm module gây lỗi.", "Incremental: tích hợp dần từng module, dễ khoanh vùng lỗi nhưng tốn thời gian hơn.", "Incremental có thể cần stub/driver khi test từng phần."], "key": "Big Bang nhanh nhưng rủi ro cao; Incremental chậm hơn nhưng kiểm soát lỗi tốt hơn."}, {"id": "CLO1-10", "clo": "CLO1", "title": "Câu CLO1-10", "question": "Phân tích sự khác biệt giữa kiểm thử Alpha và Beta trong đánh giá chất lượng phần mềm.", "answer": ["Alpha Testing: nội bộ dev/QA, môi trường mô phỏng gần thực tế, trước phát hành.", "Beta Testing: người dùng thật bên ngoài, môi trường thực tế hơn.", "Alpha phát hiện lỗi lớn; Beta thu thập phản hồi trải nghiệm người dùng thật."], "key": "Alpha kiểm tra nội bộ để ổn định; Beta kiểm tra ngoài thực tế để xác nhận phù hợp người dùng."}, {"id": "CLO1-11", "clo": "CLO1", "title": "Câu CLO1-11", "question": "Hãy trình bày và giải thích ngắn gọn về năm quan điểm khác nhau về chất lượng phần mềm.", "answer": ["Transcendental: chất lượng là thứ cảm nhận được nhưng khó định nghĩa.", "User view: chất lượng là phù hợp nhu cầu sử dụng.", "Manufacturing view: chất lượng là tuân thủ đặc tả/quy trình.", "Product view: chất lượng gắn với thuộc tính đo được của sản phẩm.", "Value-based view: chất lượng cân bằng giữa giá trị và chi phí."], "key": "Chất lượng không chỉ là ít lỗi, mà còn là đúng nhu cầu, đúng tiêu chuẩn và có giá trị sử dụng."}, {"id": "CLO1-12", "clo": "CLO1", "title": "Câu CLO1-12", "question": "Phân biệt giữa Kiểm thử thăm dò (Exploratory Testing) và Kiểm thử Ad Hoc.", "answer": ["Exploratory: vừa học, vừa thiết kế, vừa test; có mục tiêu/test charter định hướng.", "Ad Hoc: kiểm thử ngẫu nhiên, không kế hoạch, phụ thuộc trực giác cá nhân.", "Exploratory linh hoạt nhưng có tư duy; Ad Hoc tự phát nên khó kiểm soát."], "key": "Exploratory có định hướng; Ad Hoc là kiểm thử tự do, nhanh nhưng ít kiểm soát."}, {"id": "CLO1-13", "clo": "CLO1", "title": "Câu CLO1-13", "question": "Phân tích các nguyên tắc cốt lõi của kiểm thử trong môi trường Agile.", "answer": ["Kiểm thử liên tục trong từng sprint, không chờ cuối dự án.", "Chất lượng là trách nhiệm toàn team, không chỉ QA.", "Ưu tiên automation, CI/CD và phản hồi nhanh cho dev.", "Test case linh động theo thay đổi yêu cầu."], "key": "Trong Agile, chất lượng là trách nhiệm chung và kiểm thử diễn ra liên tục."}, {"id": "CLO1-14", "clo": "CLO1", "title": "Câu CLO1-14", "question": "Phân tích quy trình Test-Driven Development (TDD) và lợi ích của nó đối với chất lượng phần mềm.", "answer": ["Chu kỳ Red: viết test trước và test fail vì chưa có code.", "Green: viết code tối thiểu để test pass.", "Refactor: tối ưu code nhưng vẫn giữ test pass.", "Lợi ích: code có test từ đầu, dễ bảo trì, tự tin khi refactor."], "key": "TDD là cách phát triển lấy chất lượng làm trung tâm ngay từ đầu."}, {"id": "CLO1-15", "clo": "CLO1", "title": "Câu CLO1-15", "question": "Một kịch bản kiểm thử (Test Case) tiêu chuẩn cần bao gồm những thành phần thông tin cơ bản nào?", "answer": ["Test Case ID, mô tả/mục tiêu, precondition.", "Test steps, test data, expected result.", "Actual result, status Pass/Fail, priority/severity nếu fail."], "key": "Test case tốt phải rõ đến mức người khác đọc và thực hiện lại được giống nhau."}, {"id": "CLO4-01", "clo": "CLO4", "title": "Câu CLO4-01", "question": "Phân tích vai trò của QA/Tester trong giai đoạn thu thập yêu cầu và trách nhiệm trong việc đảm bảo chất lượng.", "answer": ["Tham gia review requirement với BA/khách hàng để phát hiện mơ hồ, thiếu sót, mâu thuẫn.", "Đặt câu hỏi clarify để yêu cầu rõ, cụ thể và testable.", "Đảm bảo requirement là nền tảng tốt cho test case và giảm hiểu sai về sau."], "key": "Tester không chỉ kiểm tra phần mềm xong rồi, mà còn giúp yêu cầu ban đầu đủ rõ và có thể kiểm thử."}, {"id": "CLO4-02", "clo": "CLO4", "title": "Câu CLO4-02", "question": "Nếu yêu cầu phần mềm không rõ ràng, bạn sẽ xử lý như thế nào với vai trò tester? Phân tích hướng tiếp cận.", "answer": ["Không tự suy diễn; hỏi lại BA/PO/khách hàng bằng câu hỏi cụ thể.", "Ghi lại assumptions đã thống nhất để có căn cứ tham chiếu.", "Dùng ví dụ/use case cụ thể để xác nhận đã hiểu đúng trước khi viết test case."], "key": "Yêu cầu mơ hồ thì phải làm rõ trước khi test; test trên yêu cầu sai sẽ dẫn đến sản phẩm sai."}, {"id": "CLO4-03", "clo": "CLO4", "title": "Câu CLO4-03", "question": "Khi chưa có mã nguồn, QA có thể thực hiện những hoạt động gì để hỗ trợ dự án?", "answer": ["Review SRS, use case, UI mockup để phát hiện vấn đề sớm.", "Lập Test Plan, viết test case, chuẩn bị test data và môi trường test.", "Thực hiện walkthrough/inspection và đánh giá rủi ro để ưu tiên test khi có code."], "key": "Chưa có code không có nghĩa là QA đứng chờ; QA vẫn phòng lỗi và chuẩn bị nền tảng kiểm thử."}, {"id": "CLO4-04", "clo": "CLO4", "title": "Câu CLO4-04", "question": "Việc xác định rõ ràng các mục tiêu kiểm thử (Testing Objectives) có tầm quan trọng như thế nào?", "answer": ["Là kim chỉ nam để chọn kỹ thuật, phạm vi và mức độ ưu tiên.", "Giúp tránh lãng phí nguồn lực vào phần không cần thiết.", "Là cơ sở xác định khi nào test đủ, liên quan Stop Testing Criteria."], "key": "Không có mục tiêu rõ thì kiểm thử nhiều nhưng không hiệu quả."}, {"id": "CLO4-05", "clo": "CLO4", "title": "Câu CLO4-05", "question": "'Tiêu chí dừng kiểm thử' (Stop Testing Criteria) là gì và tại sao cần thống nhất trước khi bắt đầu?", "answer": ["Là tiêu chí xác định khi dừng kiểm thử: coverage đạt, lỗi critical dưới ngưỡng, hết time/budget.", "Cần thống nhất để tránh tranh cãi test đã đủ chưa.", "Vì kiểm thử không thể chứng minh phần mềm hết lỗi tuyệt đối nên phải cân bằng chất lượng, chi phí, tiến độ."], "key": "Dừng kiểm thử vì rủi ro đã ở mức chấp nhận được theo thỏa thuận, không phải vì không muốn test nữa."}, {"id": "CLO4-06", "clo": "CLO4", "title": "Câu CLO4-06", "question": "Tại sao việc phê duyệt Test Plan cần có sự tham gia của nhiều bên liên quan thay vì chỉ riêng đội kiểm thử?", "answer": ["Test Plan ảnh hưởng trực tiếp nguồn lực, tiến độ, ngân sách nên cần PM/BA/Dev lead xác nhận.", "Mỗi bên có góc nhìn khác nhau về rủi ro nghiệp vụ và kỹ thuật.", "Giúp tạo đồng thuận và trách nhiệm chung khi triển khai."], "key": "Test Plan là kế hoạch chất lượng của dự án, không phải tài liệu riêng của tester."}, {"id": "CLO4-07", "clo": "CLO4", "title": "Câu CLO4-07", "question": "Hãy phân tích 4 góc phần tư của kiểm thử Agile (Agile Testing Quadrants).", "answer": ["Q1: technology-facing, support team: unit/component test.", "Q2: business-facing, support team: functional/story test.", "Q3: business-facing, critique product: exploratory, usability, UAT.", "Q4: technology-facing, critique product: performance, security, load test."], "key": "Agile Testing Quadrants giúp biết test nào hỗ trợ làm đúng sản phẩm, test nào đánh giá sản phẩm đủ tốt chưa."}, {"id": "CLO4-08", "clo": "CLO4", "title": "Câu CLO4-08", "question": "Trong thực tế dự án, khi thời gian hạn chế, bạn sẽ ưu tiên kiểm thử như thế nào?", "answer": ["Dùng Risk-Based Testing: ưu tiên chức năng rủi ro cao và ảnh hưởng nghiệp vụ lớn.", "Test luồng chính/core trước; ca biên/phụ để lại nếu còn thời gian.", "Tận dụng automation cho regression và thống nhất phạm vi với PO/BA/PM."], "key": "Thiếu thời gian thì không test dàn trải, mà test phần rủi ro cao và giá trị lớn nhất trước."}, {"id": "CLO4-09", "clo": "CLO4", "title": "Câu CLO4-09", "question": "Phân tích sự khác biệt giữa tổ chức chưa trưởng thành (Immature) và trưởng thành (Mature) về quy trình, quản lý và chất lượng sản phẩm.", "answer": ["Immature: quy trình không chuẩn, phụ thuộc cá nhân, bị động, thiếu đo lường.", "Mature: quy trình chuẩn hóa, có tài liệu, metrics, cải tiến liên tục.", "Mature có chất lượng ổn định và dự đoán được hơn."], "key": "Tổ chức trưởng thành kiểm soát chất lượng bằng quy trình và dữ liệu, không dựa vào may mắn."}, {"id": "CLO4-10", "clo": "CLO4", "title": "Câu CLO4-10", "question": "Nếu môi trường kiểm thử khác với production, những rủi ro nào có thể xảy ra?", "answer": ["Lỗi pass ở test nhưng fail ở production do khác config, version, network, quyền truy cập.", "Dữ liệu/khối lượng dữ liệu sai lệch làm kết quả hiệu năng không đáng tin.", "Bỏ sót lỗi hạ tầng, security, network chỉ xuất hiện ở môi trường thật."], "key": "Môi trường test càng khác production thì độ tin cậy kết quả kiểm thử càng giảm."}, {"id": "CLO4-11", "clo": "CLO4", "title": "Câu CLO4-11", "question": "Trong môi trường Agile, tester cần thay đổi cách làm việc như thế nào để đảm bảo chất lượng?", "answer": ["Tham gia từ đầu sprint, không chờ code xong mới test.", "Hợp tác liên tục với dev/BA/PO thay vì làm tách biệt.", "Ưu tiên automation, CI/CD và thích ứng khi yêu cầu thay đổi."], "key": "Tester chuyển từ người bắt lỗi cuối cùng sang người hỗ trợ chất lượng liên tục."}, {"id": "CLO4-12", "clo": "CLO4", "title": "Câu CLO4-12", "question": "Tại sao CI/CD lại được coi là yếu tố then chốt để hỗ trợ kiểm thử Agile? Nêu các lợi ích chính.", "answer": ["CI tự động build và chạy test khi có commit mới, phát hiện lỗi tích hợp sớm.", "CD tự động đưa code pass test sang staging/production nhanh và an toàn.", "Lợi ích: feedback nhanh, regression liên tục, release nhanh mà vẫn ổn định."], "key": "CI/CD giúp Agile kiểm thử nhanh, lặp lại liên tục và giảm rủi ro phát hành."}, {"id": "CLO4-13", "clo": "CLO4", "title": "Câu CLO4-13", "question": "Nếu một lỗi nghiêm trọng bị bỏ sót và phát hiện sau khi triển khai, trách nhiệm thuộc về ai?", "answer": ["Không đổ lỗi hoàn toàn cho một cá nhân; chất lượng là trách nhiệm chung của team.", "Phân tích root cause: thiếu test case, requirement mơ hồ, thiếu thời gian/nguồn lực.", "Dùng retrospective để cải tiến quy trình, tránh lặp lại lỗi."], "key": "Cách nhìn chuyên nghiệp là tìm nguyên nhân gốc và cải tiến, không chỉ tìm người để đổ lỗi."}, {"id": "CLO4-14", "clo": "CLO4", "title": "Câu CLO4-14", "question": "Phân tích sự khác biệt giữa tổ chức có quy trình kiểm thử trưởng thành và chưa trưởng thành.", "answer": ["Chưa trưởng thành: test muộn, thiếu kế hoạch, phụ thuộc cá nhân, xử lý lỗi bị động.", "Trưởng thành: có strategy, plan, test case, defect management, metrics, automation phù hợp.", "Trưởng thành giúp chất lượng ổn định và có thể dự đoán."], "key": "Quy trình trưởng thành giúp chất lượng không phụ thuộc vào may rủi."}, {"id": "CLO4-15", "clo": "CLO4", "title": "Câu CLO4-15", "question": "Theo bạn, một tester chuyên nghiệp cần có những phẩm chất và trách nhiệm gì để đảm bảo chất lượng phần mềm?", "answer": ["Phẩm chất: phản biện, tỉ mỉ, tò mò, kiên nhẫn, trung thực, giao tiếp tốt.", "Chuyên môn: thiết kế test case, phân tích rủi ro, báo cáo lỗi rõ, regression test.", "Trách nhiệm: phản ánh đúng chất lượng, không che giấu lỗi, không phóng đại vấn đề."], "key": "Tester chuyên nghiệp là người bảo vệ chất lượng và niềm tin của người dùng."}];
+    const QUIZ = [{"q": "Regression Testing dùng để làm gì?", "opts": ["Kiểm tra UI đẹp hơn", "Đảm bảo thay đổi mới không làm hỏng chức năng cũ", "Chỉ kiểm tra bảo mật", "Chỉ kiểm tra tốc độ mạng"], "a": 1, "why": "Regression Testing chạy lại các phần quan trọng sau khi sửa lỗi/thêm chức năng."}, {"q": "Trong White Box, công thức Cyclomatic Complexity là gì?", "opts": ["V(G)=N-E+2", "V(G)=E-N+2", "V(G)=E+N+2", "V(G)=E/N"], "a": 1, "why": "Công thức cơ bản là V(G)=E-N+2, với E là cạnh và N là node."}, {"q": "Yêu cầu mơ hồ thì tester nên làm gì trước?", "opts": ["Tự đoán rồi test", "Bỏ qua", "Hỏi lại BA/PO/khách hàng để làm rõ", "Đợi đến cuối dự án"], "a": 2, "why": "Tester chuyên nghiệp không tự suy diễn requirement."}, {"q": "Alpha Testing thường do ai thực hiện?", "opts": ["Người dùng thật bên ngoài", "Đội nội bộ dev/QA", "Khách hàng đại trà", "Hệ thống tự test"], "a": 1, "why": "Alpha test là kiểm thử nội bộ trước khi đưa ra người dùng thật."}, {"q": "BVA tập trung test ở đâu?", "opts": ["Giá trị ngẫu nhiên", "Giá trị giữa khoảng", "Giá trị biên và lân cận biên", "Chỉ giá trị hợp lệ"], "a": 2, "why": "Boundary Value Analysis tập trung min-1, min, min+1, max-1, max, max+1."}, {"q": "Trong Agile, chất lượng thuộc trách nhiệm của ai?", "opts": ["Chỉ tester", "Chỉ developer", "Toàn team", "Chỉ project manager"], "a": 2, "why": "Agile đề cao whole-team approach: chất lượng là trách nhiệm chung."}, {"q": "Inspection khác Walkthrough ở điểm mạnh nào?", "opts": ["Tự do hơn", "Formal hơn, có checklist và moderator độc lập", "Không cần tài liệu", "Chỉ dùng khi có code"], "a": 1, "why": "Inspection chặt chẽ và khách quan hơn Walkthrough."}, {"q": "Khi thiếu thời gian test, nên ưu tiên gì?", "opts": ["Test dàn trải mọi thứ", "Test phần rủi ro cao và luồng chính", "Chỉ test giao diện", "Không cần trao đổi với ai"], "a": 1, "why": "Risk-Based Testing ưu tiên khu vực có rủi ro và giá trị nghiệp vụ cao."}, {"q": "TDD có chu kỳ nào?", "opts": ["Plan-Code-Deploy", "Red-Green-Refactor", "Design-Test-Run", "Build-Fix-Release"], "a": 1, "why": "TDD bắt đầu bằng viết test fail, code pass, rồi refactor."}, {"q": "Test case tốt cần điều gì quan trọng nhất?", "opts": ["Viết thật dài", "Rõ để người khác thực hiện lại được", "Chỉ có expected result", "Không cần test data"], "a": 1, "why": "Test case tốt phải rõ ràng, tái hiện được và đánh giá kết quả thống nhất."}];
+    const STEPS = [{"title": "White Box — Cách làm nhanh", "content": ["Bước 1: Đọc code, xác định node và edge để vẽ CFG.", "Bước 2: Tính V(G)=E-N+2.", "Bước 3: Thiết kế số test case tối thiểu theo số đường đi độc lập.", "Bước 4: Trình bày bảng: Test Case ID | Input | Path | Expected Output."]}, {"title": "Coverage — Nhớ 3 mức", "content": ["Statement Coverage: mỗi câu lệnh chạy ít nhất 1 lần.", "Branch Coverage: mỗi nhánh true/false đều được đi qua.", "Condition Coverage: từng điều kiện con nhận cả true và false."]}, {"title": "Black Box — EP/BVA", "content": ["EP: chia input thành lớp hợp lệ/không hợp lệ, mỗi lớp lấy 1 giá trị đại diện.", "BVA: test tại biên và lân cận biên: min-1, min, min+1, max-1, max, max+1."]}, {"title": "Decision Table", "content": ["Dùng khi nhiều điều kiện kết hợp với nhau.", "Liệt kê condition, action và từng rule.", "Mỗi cột rule tương ứng ít nhất 1 test case."]}];
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => [...document.querySelectorAll(s)];
+    const store = {
+      get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+      set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+    };
+
+    let view = store.get('kt_view', 'learn');
+    let filter = store.get('kt_filter', 'all');
+    let index = store.get('kt_index', 0);
+    let showAnswer = false;
+    let weak = new Set(store.get('kt_weak', []));
+    let quizIndex = store.get('kt_quiz_index', 0);
+    let chosen = store.get('kt_quiz_chosen', {});
+    let stepIndex = store.get('kt_step_index', 0);
+
+    function filtered() {
+      if (filter === 'weak') return DATA.filter(x => weak.has(x.id));
+      if (filter === 'all') return DATA;
+      return DATA.filter(x => x.clo === filter);
+    }
+    function clampIndex() {
+      const arr = filtered();
+      if (index >= arr.length) index = Math.max(0, arr.length - 1);
+      if (index < 0) index = 0;
+      store.set('kt_index', index);
+    }
+    function renderLearn() {
+      clampIndex();
+      const arr = filtered();
+      const card = $('#learnCard');
+      if (!arr.length) {
+        card.innerHTML = `<div class="empty"><h2>Chưa có câu yếu</h2><p>Bấm “Chưa nhớ” ở câu nào đó thì nó sẽ nằm ở đây.</p></div>`;
+        $('#learnCount').textContent = 'Không có câu';
+        $('#learnBar').style.width = '0%';
+        return;
+      }
+      const item = arr[index];
+      $('#learnCount').textContent = `Câu ${index + 1}/${arr.length} • ${item.id}`;
+      $('#learnBar').style.width = `${((index + 1) / arr.length) * 100}%`;
+      $('#showBtn').textContent = showAnswer ? 'Ẩn đáp án' : 'Xem đáp án';
+      $('#clearWeakBtn').disabled = !weak.has(item.id);
+      card.innerHTML = `
+        <div><span class="tag">${item.id} • ${item.clo} • ${weak.has(item.id) ? 'Câu yếu' : 'Câu bốc thăm nguyên văn'}</span></div>
+        <div>
+          <h2 class="q-title">${item.question}</h2>
+          <p class="q-text">Nhấn “Xem đáp án” sau khi tự nói thử trong đầu hoặc nói thành tiếng.</p>
+        </div>
+        <div class="answer ${showAnswer ? 'show' : ''}">
+          <ul>${item.answer.map(a => `<li>${a}</li>`).join('')}</ul>
+          <div class="key"><strong>Câu chốt:</strong> ${item.key}</div>
+        </div>`;
+    }
+    function nextLearn(markWeak=false) {
+      const arr = filtered();
+      if (!arr.length) return;
+      if (markWeak) { weak.add(arr[index].id); store.set('kt_weak', [...weak]); }
+      index = (index + 1) % arr.length;
+      showAnswer = false;
+      store.set('kt_index', index);
+      renderLearn();
+    }
+    function prevLearn() {
+      const arr = filtered();
+      if (!arr.length) return;
+      index = (index - 1 + arr.length) % arr.length;
+      showAnswer = false;
+      store.set('kt_index', index);
+      renderLearn();
+    }
+
+    function renderQuiz() {
+      if (quizIndex < 0) quizIndex = 0;
+      if (quizIndex >= QUIZ.length) quizIndex = QUIZ.length - 1;
+      store.set('kt_quiz_index', quizIndex);
+      const q = QUIZ[quizIndex];
+      const picked = chosen[quizIndex];
+      $('#quizCount').textContent = `Quiz ${quizIndex + 1}/${QUIZ.length}`;
+      $('#quizBar').style.width = `${((quizIndex + 1) / QUIZ.length) * 100}%`;
+      $('#quizCard').innerHTML = `
+        <div><span class="tag">Quiz nhanh</span></div>
+        <h2 class="q-title">${q.q}</h2>
+        <div>${q.opts.map((o, i) => {
+          let cls = 'btn quiz-option';
+          if (picked !== undefined) {
+            if (i === q.a) cls += ' correct';
+            else if (i === picked) cls += ' wrong';
+          }
+          return `<button class="${cls}" data-quiz-opt="${i}">${i+1}. ${o}</button>`;
+        }).join('')}</div>
+        <p class="hint">${picked !== undefined ? q.why : 'Chọn một đáp án để xem giải thích.'}</p>`;
+      $$('[data-quiz-opt]').forEach(btn => btn.onclick = () => {
+        chosen[quizIndex] = Number(btn.dataset.quizOpt);
+        store.set('kt_quiz_chosen', chosen);
+        renderQuiz();
+      });
+    }
+    function renderStep() {
+      if (stepIndex < 0) stepIndex = 0;
+      if (stepIndex >= STEPS.length) stepIndex = STEPS.length - 1;
+      store.set('kt_step_index', stepIndex);
+      const s = STEPS[stepIndex];
+      $('#stepCount').textContent = `CLO2 bước ${stepIndex + 1}/${STEPS.length}`;
+      $('#stepBar').style.width = `${((stepIndex + 1) / STEPS.length) * 100}%`;
+      $('#stepCard').innerHTML = `
+        <div><span class="tag">CLO2 • Bài tập</span></div>
+        <h2 class="q-title">${s.title}</h2>
+        <ul>${s.content.map(x => `<li>${x.replace('V(G)=E-N+2', '<span class="formula">V(G)=E-N+2</span>')}</li>`).join('')}</ul>
+        <div class="key"><strong>Mẹo trình bày:</strong> đừng viết dài, hãy kẻ bảng rõ: Test Case ID | Input | Path/Rule | Expected Output.</div>`;
+    }
+    function switchView(v) {
+      view = v; store.set('kt_view', v);
+      $$('.seg button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      $('#learnView').classList.toggle('hide', v !== 'learn');
+      $('#quizView').classList.toggle('hide', v !== 'quiz');
+      $('#clo2View').classList.toggle('hide', v !== 'clo2');
+      if (v === 'learn') renderLearn();
+      if (v === 'quiz') renderQuiz();
+      if (v === 'clo2') renderStep();
+    }
+    function setFilter(f) {
+      filter = f; index = 0; showAnswer = false;
+      store.set('kt_filter', filter); store.set('kt_index', index);
+      $$('.filter button').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+      renderLearn();
+    }
+    function setTheme(t) {
+      if (t === 'system') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', t);
+      store.set('kt_theme', t);
+      $$('[data-theme-btn]').forEach(b => b.classList.toggle('active', b.dataset.themeBtn === t));
+    }
+
+    $('#showBtn').onclick = () => { showAnswer = !showAnswer; renderLearn(); };
+    $('#nextBtn').onclick = () => nextLearn(false);
+    $('#weakBtn').onclick = () => nextLearn(true);
+    $('#prevBtn').onclick = prevLearn;
+    $('#clearWeakBtn').onclick = () => {
+      const arr = filtered(); if (!arr.length) return;
+      weak.delete(arr[index].id); store.set('kt_weak', [...weak]); renderLearn();
+    };
+    $('#quizNextBtn').onclick = () => { quizIndex = (quizIndex + 1) % QUIZ.length; renderQuiz(); };
+    $('#quizPrevBtn').onclick = () => { quizIndex = (quizIndex - 1 + QUIZ.length) % QUIZ.length; renderQuiz(); };
+    $('#quizResetBtn').onclick = () => { chosen = {}; quizIndex = 0; store.set('kt_quiz_chosen', chosen); renderQuiz(); };
+    $('#stepNextBtn').onclick = () => { stepIndex = (stepIndex + 1) % STEPS.length; renderStep(); };
+    $('#stepPrevBtn').onclick = () => { stepIndex = (stepIndex - 1 + STEPS.length) % STEPS.length; renderStep(); };
+    $('#stepFirstBtn').onclick = () => { stepIndex = 0; renderStep(); };
+    $$('.seg button').forEach(b => b.onclick = () => switchView(b.dataset.view));
+    $$('.filter button').forEach(b => b.onclick = () => setFilter(b.dataset.filter));
+    $$('[data-theme-btn]').forEach(b => b.onclick = () => setTheme(b.dataset.themeBtn));
+
+    setTheme(store.get('kt_theme', 'system'));
+    setFilter(filter);
+    switchView(view);
+  </script>
+
+  <script>
+    // PWA: cài lên màn hình chính + cache offline sau lần mở đầu tiên.
+    let deferredInstallPrompt = null;
+    const pwaInstallBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (pwaInstallBtn) pwaInstallBtn.hidden = false;
+    });
+
+    if (pwaInstallBtn) {
+      pwaInstallBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) {
+          alert('Mở app bằng Chrome từ link HTTPS/GitHub Pages, sau đó chọn Cài hoặc Thêm vào màn hình chính.');
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        pwaInstallBtn.hidden = true;
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      if (pwaInstallBtn) pwaInstallBtn.hidden = true;
+      deferredInstallPrompt = null;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          // Không báo lỗi cho người học: service worker chỉ chạy trên HTTPS/localhost, không chạy trực tiếp từ file://
+        });
+      });
+    }
+  </script>
+</body>
+</html>

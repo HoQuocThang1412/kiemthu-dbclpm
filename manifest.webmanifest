@@ -1,0 +1,30 @@
+{
+  "name": "Ôn Kiểm thử & ĐBCLPM",
+  "short_name": "Kiểm thử",
+  "description": "App ôn vấn đáp Kiểm thử & Đảm bảo chất lượng phần mềm: học từng câu, quiz, CLO2, lưu tiến độ offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d1117",
+  "theme_color": "#00d4aa",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "lang": "vi-VN",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
