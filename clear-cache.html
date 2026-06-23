@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Làm mới app Kiểm thử</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#0f172a;color:white;padding:20px;text-align:center}
+    .box{max-width:520px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:24px;box-shadow:0 18px 55px rgba(0,0,0,.28)}
+    h1{margin:0 0 10px;font-size:28px}p{line-height:1.6;color:#cbd5e1}.small{font-size:14px;color:#94a3b8}a{color:#7dd3fc}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Đang cập nhật bản mới...</h1>
+    <p>Trang này sẽ xóa cache cũ của PWA rồi tự chuyển về bản học nhanh mới.</p>
+    <p class="small">Nếu không tự chuyển, bấm vào <a href="./index.html?v=3">mở bản mới</a>.</p>
+  </div>
+  <script>
+    async function clearOldCache() {
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(reg => reg.unregister()));
+        }
+        if ('caches' in window) {
+          const names = await caches.keys();
+          await Promise.all(names.map(name => caches.delete(name)));
+        }
+      } catch (e) {}
+      location.replace('./index.html?v=3');
+    }
+    clearOldCache();
+  </script>
+</body>
+</html>
